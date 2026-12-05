@@ -19,32 +19,32 @@
     'use strict';
 
     const C = {
-        bg:        '#0f1216',
-        bg2:       '#15191e',
-        bg3:       '#1b2026',
-        bg4:       '#222831',
-        bgAlt:     '#12171c',
-        bgBlock:   '#171c22',
-        bgInput:   '#1d232a',
-        bgCode:    '#0b0e12',
-        bgScroll:  '#0d1014',
-        border:    '#313943',
+        bg: '#0f1216',
+        bg2: '#15191e',
+        bg3: '#1b2026',
+        bg4: '#222831',
+        bgAlt: '#12171c',
+        bgBlock: '#171c22',
+        bgInput: '#1d232a',
+        bgCode: '#0b0e12',
+        bgScroll: '#0d1014',
+        border: '#313943',
         borderInp: '#3a434d',
-        text:      '#d8dee6',
-        textCode:  '#dce6f2',
-        muted:     '#87919d',
-        link:      '#6ab0ff',
+        text: '#d8dee6',
+        textCode: '#dce6f2',
+        muted: '#87919d',
+        link: '#6ab0ff',
         linkHover: '#90c7ff',
-        accent:    '#2e5f8a',
+        accent: '#2e5f8a',
         selection: '#29598a',
     };
 
     const FONT = {
-        family:        '"Open Sans", "Noto Sans", Verdana, "DejaVu Sans", Roboto, Arial, sans-serif',
-        size:          '14px',
-        sizeDesc:      '12px',
+        family: '"Open Sans", "Noto Sans", Verdana, "DejaVu Sans", Roboto, Arial, sans-serif',
+        size: '14px',
+        sizeDesc: '12px',
         letterSpacing: '0.05em',
-        wordSpacing:   '0.1em',
+        wordSpacing: '0.1em',
     };
 
     const LIGHT_BACKGROUNDS = new Set([
@@ -66,6 +66,7 @@
         '.logo',
         '.borderwrap.read [class*="row"]',
         '.borderwrap.read [class*="post"]',
+        '.deletedpost [class*="row"]',
     ];
 
     const PROFILE = '.pda-profile-page form[action*="showuser"]';
@@ -228,6 +229,7 @@
         .borderwrap.read .post2, 
         .borderwrap.read .post1, 
         .borderwrap.read td.formbuttonrow,
+        .deletedpost .post1shaded,
         .sidebar .list-group .list-group-item .bage .icon-close {
             background: var(--bg2) !important;
             background-color: var(--bg2) !important;
@@ -242,6 +244,35 @@
             background: ${C.bgAlt} !important;
             color: var(--text) !important;
             border-color: var(--border) !important;
+        }
+        
+        @media screen and (min-width: 1220px) {
+            html.pda-profile-page :has(> * > form[action*="showuser"]) { width: 1200px !important; }
+        }
+        @media screen and (max-width: 1219px) and (min-width: 998px) {
+            html.pda-profile-page :has(> * > form[action*="showuser"]) { width: 974px !important; }
+        }
+        @media screen and (max-width: 997px) and (min-width: 768px) {
+            html.pda-profile-page :has(> * > form[action*="showuser"]) { width: 744px !important; }
+        }
+        @media screen and (max-width: 767px) {
+            html.pda-profile-page :has(> * > form[action*="showuser"]) {
+                width: 676px !important;
+                box-sizing: border-box !important;
+            }
+        }
+
+        html.pda-profile-page :has(> form[action*="showuser"]) {
+            background: #000 !important;
+            background-color: #000 !important;
+        }
+        
+        html.pda-profile-page :has(> * > form[action*="showuser"]) {
+            margin-left: auto !important;
+            margin-right: auto !important;
+            max-width: 100% !important;
+            background: #000 !important;
+            background-color: #000 !important;
         }
     `;
 
@@ -637,11 +668,11 @@
         const list = document.querySelector('form[action*="showuser"] > ul');
         if (!list) return;
 
-        setImportant(list, { background: 'transparent' });
+        setImportant(list, {background: 'transparent'});
 
         for (const card of list.children) {
             if (card.classList.contains('margin-block')) {
-                setImportant(card, { background: 'transparent' });
+                setImportant(card, {background: 'transparent'});
             } else {
                 setImportant(card, {
                     background: C.bg2,
@@ -655,11 +686,11 @@
     function fixFixedBlocks() {
         for (const selector of FIXED_BLOCKS) {
             for (const block of document.querySelectorAll(selector)) {
-                setImportant(block, { background: C.bg2, color: C.text });
+                setImportant(block, {background: C.bg2, color: C.text});
 
                 for (const el of block.querySelectorAll('table, tbody, tr, td, div')) {
                     if (LIGHT_BACKGROUNDS.has(getComputedStyle(el).backgroundColor)) {
-                        setImportant(el, { background: C.bg2 });
+                        setImportant(el, {background: C.bg2});
                     }
                 }
             }
@@ -692,7 +723,7 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', queueFix, { once: true });
+        document.addEventListener('DOMContentLoaded', queueFix, {once: true});
     } else {
         queueFix();
     }
