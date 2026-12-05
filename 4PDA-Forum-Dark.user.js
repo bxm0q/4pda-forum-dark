@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         4PDA Forum Dark
 // @namespace    4pda-forum-dark
-// @version      1.8
+// @version      1.9
 // @description  Тёмная тема для форума 4PDA
 // @homepageURL  https://github.com/bxm0q/4pda-forum-dark
 // @supportURL   https://github.com/bxm0q/4pda-forum-dark/issues
@@ -18,30 +18,79 @@
 (() => {
     'use strict';
 
-    const css = `
+    const C = {
+        bg:        '#0f1216',
+        bg2:       '#15191e',
+        bg3:       '#1b2026',
+        bg4:       '#222831',
+        bgAlt:     '#12171c',
+        bgBlock:   '#171c22',
+        bgInput:   '#1d232a',
+        bgCode:    '#0b0e12',
+        bgScroll:  '#0d1014',
+        border:    '#313943',
+        borderInp: '#3a434d',
+        text:      '#d8dee6',
+        textCode:  '#dce6f2',
+        muted:     '#87919d',
+        link:      '#6ab0ff',
+        linkHover: '#90c7ff',
+        accent:    '#2e5f8a',
+        selection: '#29598a',
+    };
+
+    const FONT = {
+        family:        '"Open Sans", "Noto Sans", Verdana, "DejaVu Sans", Roboto, Arial, sans-serif',
+        size:          '14px',
+        sizeDesc:      '12px',
+        letterSpacing: '0.05em',
+        wordSpacing:   '0.1em',
+    };
+
+    const LIGHT_BACKGROUNDS = new Set([
+        'rgb(255, 255, 255)',
+        'rgb(247, 247, 247)',
+        'rgb(245, 245, 245)',
+        'rgb(240, 244, 248)',
+        'rgb(238, 242, 246)',
+    ]);
+
+    const FIXED_BLOCKS = [
+        '#submenu',
+        '#userlinks',
+        '#branding',
+        '#footer',
+        '#gfooter',
+        '#copyright',
+        '.footer',
+        '.logo',
+        '.borderwrap.read [class*="row"]',
+        '.borderwrap.read [class*="post"]',
+    ];
+
+    const PROFILE = '.pda-profile-page form[action*="showuser"]';
+
+    const CSS = {};
+
+    CSS.base = `
         :root {
             color-scheme: dark;
 
-            --bg: #0f1216;
-            --bg2: #15191e;
-            --bg3: #1b2026;
-            --bg4: #222831;
+            --bg: ${C.bg};
+            --bg2: ${C.bg2};
+            --bg3: ${C.bg3};
+            --bg4: ${C.bg4};
 
-            --border: #313943;
-            --text: #d8dee6;
-            --muted: #87919d;
+            --border: ${C.border};
+            --text: ${C.text};
+            --muted: ${C.muted};
 
-            --link: #6ab0ff;
-            --link-hover: #90c7ff;
-            --accent: #2e5f8a;
+            --link: ${C.link};
+            --link-hover: ${C.linkHover};
+            --accent: ${C.accent};
         }
 
         html,
-        body {
-            background: var(--bg) !important;
-            color: var(--text) !important;
-        }
-
         body,
         #ipbwrapper,
         #wrapper,
@@ -64,7 +113,9 @@
         a:focus {
             color: var(--link-hover) !important;
         }
+    `;
 
+    CSS.header = `
         #logostrip,
         #branding,
         #submenu,
@@ -72,6 +123,10 @@
         #userlinksguest,
         #navstrip,
         .navstrip,
+        .upopupmenu-new,
+        .usercp_menu,
+        .toplinks span,
+        .navbar,
         #ipbwrapper .header,
         #ipbwrapper .headerwrap,
         #ipbwrapper .topmenu,
@@ -103,39 +158,94 @@
             border-color: var(--border) !important;
         }
 
+        #userlinks a[data-ul],
+        #userlinks a[data-ul]:hover,
+        #userlinks a[data-ul]:focus,
+        #userlinks a[data-ul]:active {
+            background: transparent !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            text-decoration: none !important;
+        }
+
+        #userlinks a[data-ul] {
+            color: var(--link) !important;
+        }
+
+        #userlinks a[data-ul]:hover {
+            color: var(--link-hover) !important;
+            text-decoration: underline !important;
+        }
+    `;
+
+    CSS.surfaces = `
         .borderwrap,
         .borderwrapm,
         .post1,
         .post2,
         .bg1,
-        .bg2,
         .row1,
-        .row2,
         .row3,
         .post_body,
         .post_header,
         .post_header_container,
+        .post_wrap,
+        .postcolor,
         .divpad,
         .tablebasic,
         .tablefill,
         .tablepad,
         .ipbtable,
         .ipbtable td,
-        .postcolor,
-        .post_wrap {
+        .borderwrap p,
+        .borderwrap h3,
+        .menu-sub,
+        .form-bg,
+        .pagelink > a,
+        .pagelinklast > a,
+        .minipagelink > a,
+        .minipagelinklast > a,
+        .pagecurrent > a,
+        .pagelink-menu,
+        .pagecurrent-wa,
+        .post-block.spoil.open > .block-body:after,
+        .list-group .list-group-item,
+        .list-group .list-group-item .bage,
+        .list-group .list-group-item .bage .icon-close,
+        .list-group .list-group-item .icon-close,
+        .list-group .list-group-item:hover .bage,
+        .list-group .list-group-item:hover .icon-close,
+        .list-group .list-group-item:focus .bage,
+        .list-group .list-group-item:focus .icon-close,
+        .list-group .list-group-item:active .bage,
+        .list-group .list-group-item:active .icon-close,
+        .dipt,
+        .qr-maintitle,
+        .ed-wrap .ed-p-textarea,
+        .ed-wrap .ed-panel,
+        .ed-wrap .ed-vtoggle-normal, .ed-wrap .ed-vtoggle-hover, .ed-wrap .ed-vtoggle-down,
+        .borderwrap.read .row2, 
+        .borderwrap.read .post2, 
+        .borderwrap.read .post1, 
+        .borderwrap.read td.formbuttonrow,
+        .sidebar .list-group .list-group-item .bage .icon-close {
             background: var(--bg2) !important;
+            background-color: var(--bg2) !important;
             color: var(--text) !important;
             border-color: var(--border) !important;
+            outline-color: var(--border) !important;
         }
 
         .post2,
         .bg2,
         .row2 {
-            background: #12171c !important;
+            background: ${C.bgAlt} !important;
+            color: var(--text) !important;
+            border-color: var(--border) !important;
         }
+    `;
 
-        .maintitle,
-        .maintitlecollapse,
+    CSS.titles = `
         .subtitle,
         .subtitlediv,
         .formsubtitle,
@@ -155,13 +265,18 @@
         .maintitle,
         .maintitlecollapse {
             background: var(--accent) !important;
+            color: var(--text) !important;
+            border-color: var(--border) !important;
+            background-image: none !important;
         }
 
         .maintitle a,
         .maintitlecollapse a {
             color: #fff !important;
         }
+    `;
 
+    CSS.posts = `
         .post-block,
         .quote,
         .code,
@@ -189,13 +304,13 @@
         .quotemain,
         .codemain,
         .hidemain {
-            background: #171c22 !important;
+            background: ${C.bgBlock} !important;
         }
 
         pre,
         code {
-            background: #0b0e12 !important;
-            color: #dce6f2 !important;
+            background: ${C.bgCode} !important;
+            color: ${C.textCode} !important;
             border-color: var(--border) !important;
         }
 
@@ -238,7 +353,9 @@
             color: var(--muted) !important;
             border-color: var(--border) !important;
         }
+    `;
 
+    CSS.forms = `
         input,
         textarea,
         select,
@@ -247,11 +364,19 @@
         .searchinput,
         .gobutton,
         .button,
+        .btn,
+        .btn:hover,
+        .btn:focus,
+        .btn:active,
+        .btn.active,
+        .g-btn.blue,
+        .g-btn.green,
+        .g-btn.red,
         .input-text,
         .forminput {
-            background: #1d232a !important;
+            background: ${C.bgInput} !important;
             color: var(--text) !important;
-            border: 1px solid #3a434d !important;
+            border: 1px solid ${C.borderInp} !important;
             box-shadow: none !important;
         }
 
@@ -266,7 +391,9 @@
             outline: none !important;
             border-color: var(--link) !important;
         }
+    `;
 
+    CSS.menus = `
         .popupmenu,
         .popupmenu-new,
         .popupmenu-item,
@@ -302,74 +429,72 @@
             color: #fff !important;
             border-color: var(--border) !important;
         }
+    `;
 
-        .pda-profile-page form[action*="showuser"] {
+    CSS.profile = `
+        ${PROFILE} {
             color: var(--text) !important;
         }
 
-        .pda-profile-page form[action*="showuser"] > ul {
+        ${PROFILE} > ul,
+        ${PROFILE} > ul > li.margin-block {
             background: transparent !important;
         }
 
-        .pda-profile-page form[action*="showuser"] > ul > li:not(.margin-block) {
+        ${PROFILE} > ul > li:not(.margin-block) {
             background: var(--bg2) !important;
             color: var(--text) !important;
             border-color: var(--border) !important;
             box-shadow: none !important;
         }
 
-        .pda-profile-page form[action*="showuser"] > ul > li.margin-block {
-            background: transparent !important;
-        }
-
-        .pda-profile-page form[action*="showuser"] .user-box,
-        .pda-profile-page form[action*="showuser"] .heading,
-        .pda-profile-page form[action*="showuser"] .statistic-box,
-        .pda-profile-page form[action*="showuser"] .contact-social,
-        .pda-profile-page form[action*="showuser"] .profile-edit-links,
-        .pda-profile-page form[action*="showuser"] .info-list,
-        .pda-profile-page form[action*="showuser"] .alert-log-list {
+        ${PROFILE} .user-box,
+        ${PROFILE} .heading,
+        ${PROFILE} .statistic-box,
+        ${PROFILE} .contact-social,
+        ${PROFILE} .profile-edit-links,
+        ${PROFILE} .info-list,
+        ${PROFILE} .alert-log-list {
             background: transparent !important;
             border-color: var(--border) !important;
         }
 
-        .pda-profile-page form[action*="showuser"] .heading {
+        ${PROFILE} .heading {
             border-bottom-color: var(--border) !important;
         }
 
-        .pda-profile-page form[action*="showuser"] .user-box h1,
-        .pda-profile-page form[action*="showuser"] .heading h2,
-        .pda-profile-page form[action*="showuser"] h3 {
+        ${PROFILE} .user-box h1,
+        ${PROFILE} .heading h2,
+        ${PROFILE} h3,
+        ${PROFILE} .info-list .area,
+        ${PROFILE} .statistic-box,
+        ${PROFILE} .contact-social {
             color: var(--text) !important;
         }
 
-        .pda-profile-page form[action*="showuser"] .info-list .title,
-        .pda-profile-page form[action*="showuser"] .profile-edit-links,
-        .pda-profile-page form[action*="showuser"] .u-note {
+        ${PROFILE} .info-list .title,
+        ${PROFILE} .profile-edit-links,
+        ${PROFILE} .u-note {
             color: var(--muted) !important;
         }
 
-        .pda-profile-page form[action*="showuser"] .info-list .area,
-        .pda-profile-page form[action*="showuser"] .statistic-box,
-        .pda-profile-page form[action*="showuser"] .contact-social {
-            color: var(--text) !important;
-        }
-
-        .pda-profile-page form[action*="showuser"] .u-note {
+        ${PROFILE} .u-note {
             background: var(--bg3) !important;
             border-color: var(--border) !important;
         }
 
-        .pda-profile-page form[action*="showuser"] .profile-textarea {
-            background: #1d232a !important;
+        ${PROFILE} .profile-textarea {
+            background: ${C.bgInput} !important;
             color: var(--text) !important;
             border: 1px solid var(--border) !important;
         }
 
-        .pda-profile-page form[action*="showuser"] .profile-textarea::placeholder {
+        ${PROFILE} .profile-textarea::placeholder {
             color: var(--muted) !important;
         }
+    `;
 
+    CSS.footer = `
         #footer,
         #gfooter,
         #footer_utilities,
@@ -400,7 +525,9 @@
             background: var(--bg2) !important;
             color: var(--text) !important;
         }
+    `;
 
+    CSS.inlineOverrides = `
         [style*="background-color: white"],
         [style*="background-color:white"],
         [style*="background-color:#fff"],
@@ -425,20 +552,50 @@
         iframe {
             filter: none !important;
         }
+    `;
 
+    CSS.typography = `
+        body,
+        table.ipbtable,
+        tr.ipbtable,
+        td.ipbtable,
+        #userlinks p,
+        #userlinksguest p {
+            font-size: ${FONT.size} !important;
+            font-family: ${FONT.family} !important;
+            letter-spacing: ${FONT.letterSpacing} !important;
+            word-spacing: ${FONT.wordSpacing} !important;
+            font-stretch: 100% !important;
+        }
+
+        .forumdesc,
+        .forumdesc a:link,
+        .forumdesc a:visited,
+        .forumdesc a:active {
+            font-size: ${FONT.sizeDesc} !important;
+        }
+    `;
+
+    CSS.tweaks = `
+        #logostrip {
+            background: rgb(15 18 22) !important;
+        }
+    `;
+
+    CSS.scrollbar = `
         ::-webkit-scrollbar {
             width: 11px;
             height: 11px;
         }
 
         ::-webkit-scrollbar-track {
-            background: #0d1014;
+            background: ${C.bgScroll};
         }
 
         ::-webkit-scrollbar-thumb {
             background: #39424c;
             border-radius: 8px;
-            border: 2px solid #0d1014;
+            border: 2px solid ${C.bgScroll};
         }
 
         ::-webkit-scrollbar-thumb:hover {
@@ -446,7 +603,7 @@
         }
 
         ::selection {
-            background: #29598a;
+            background: ${C.selection};
             color: #fff;
         }
     `;
@@ -454,13 +611,13 @@
     const earlyStyle = document.createElement('style');
     earlyStyle.textContent = `
         html, body {
-            background: #0f1216 !important;
-            color: #d8dee6 !important;
+            background: ${C.bg} !important;
+            color: ${C.text} !important;
         }
     `;
-
     document.documentElement.appendChild(earlyStyle);
-    GM_addStyle(css);
+
+    GM_addStyle(Object.values(CSS).join('\n'));
 
     const isProfilePage = new URLSearchParams(location.search).has('showuser');
 
@@ -468,64 +625,58 @@
         document.documentElement.classList.add('pda-profile-page');
     }
 
+    function setImportant(el, props) {
+        for (const [name, value] of Object.entries(props)) {
+            el.style.setProperty(name, value, 'important');
+        }
+    }
+
     function fixProfile() {
         if (!isProfilePage) return;
 
-        const form = document.querySelector('form[action*="showuser"]');
-        if (!form) return;
-
-        const list = form.querySelector(':scope > ul');
+        const list = document.querySelector('form[action*="showuser"] > ul');
         if (!list) return;
 
-        list.style.setProperty('background', 'transparent', 'important');
+        setImportant(list, { background: 'transparent' });
 
-        Array.from(list.children).forEach(card => {
+        for (const card of list.children) {
             if (card.classList.contains('margin-block')) {
-                card.style.setProperty('background', 'transparent', 'important');
-                return;
+                setImportant(card, { background: 'transparent' });
+            } else {
+                setImportant(card, {
+                    background: C.bg2,
+                    color: C.text,
+                    'border-color': C.border,
+                });
             }
+        }
+    }
 
-            card.style.setProperty('background', '#15191e', 'important');
-            card.style.setProperty('color', '#d8dee6', 'important');
-            card.style.setProperty('border-color', '#313943', 'important');
-        });
+    function fixFixedBlocks() {
+        for (const selector of FIXED_BLOCKS) {
+            for (const block of document.querySelectorAll(selector)) {
+                setImportant(block, { background: C.bg2, color: C.text });
+
+                for (const el of block.querySelectorAll('table, tbody, tr, td, div')) {
+                    if (LIGHT_BACKGROUNDS.has(getComputedStyle(el).backgroundColor)) {
+                        setImportant(el, { background: C.bg2 });
+                    }
+                }
+            }
+        }
+    }
+
+    function stripUserlinksClasses() {
+        for (const a of document.querySelectorAll('#userlinks a[class]')) {
+            if (!a.hasAttribute('data-ul')) a.setAttribute('data-ul', a.className);
+            a.removeAttribute('class');
+        }
     }
 
     function fixBlocks() {
         fixProfile();
-
-        const selectors = [
-            '#logostrip',
-            '#submenu',
-            '#userlinks',
-            '#branding',
-            '#footer',
-            '#gfooter',
-            '#copyright',
-            '.footer',
-            '.logo'
-        ];
-
-        for (const selector of selectors) {
-            document.querySelectorAll(selector).forEach(block => {
-                block.style.setProperty('background', '#15191e', 'important');
-                block.style.setProperty('color', '#d8dee6', 'important');
-
-                block.querySelectorAll('table, tbody, tr, td, div').forEach(el => {
-                    const bg = getComputedStyle(el).backgroundColor;
-
-                    if (
-                        bg === 'rgb(255, 255, 255)' ||
-                        bg === 'rgb(247, 247, 247)' ||
-                        bg === 'rgb(245, 245, 245)' ||
-                        bg === 'rgb(240, 244, 248)' ||
-                        bg === 'rgb(238, 242, 246)'
-                    ) {
-                        el.style.setProperty('background', '#15191e', 'important');
-                    }
-                });
-            });
-        }
+        fixFixedBlocks();
+        stripUserlinksClasses();
     }
 
     let fixQueued = false;
@@ -546,10 +697,10 @@
         queueFix();
     }
 
-    const observer = new MutationObserver(queueFix);
-
-    observer.observe(document.documentElement, {
+    new MutationObserver(queueFix).observe(document.documentElement, {
         childList: true,
-        subtree: true
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class'],
     });
 })();
