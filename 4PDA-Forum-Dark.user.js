@@ -125,7 +125,8 @@
         #navstrip,
         .navstrip,
         .upopupmenu-new,
-        .usercp_menu,
+        .usercp_menu, 
+        .usercp_menu_out,
         .toplinks span,
         .navbar,
         #ipbwrapper .header,
@@ -230,6 +231,8 @@
         .borderwrap.read .post1, 
         .borderwrap.read td.formbuttonrow,
         .deletedpost .post1shaded,
+        .deletedpost .post2shaded, 
+        .deletedpost td.formbuttonrow,
         .sidebar .list-group .list-group-item .bage .icon-close {
             background: var(--bg2) !important;
             background-color: var(--bg2) !important;
@@ -263,16 +266,16 @@
         }
 
         html.pda-profile-page :has(> form[action*="showuser"]) {
-            background: #000 !important;
-            background-color: #000 !important;
+            background: var(--bg2) !important;
+            background-color: var(--bg2) !important;
         }
         
         html.pda-profile-page :has(> * > form[action*="showuser"]) {
             margin-left: auto !important;
             margin-right: auto !important;
             max-width: 100% !important;
-            background: #000 !important;
-            background-color: #000 !important;
+            background: var(--bg2) !important;
+            background-color: var(--bg2) !important;
         }
     `;
 
